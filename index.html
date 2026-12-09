@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Thương Pet Spa — Tiệm Spa &amp; Chăm Sóc Thú Cưng</title>
+  <meta name="description" content="Quản lý tiệm spa thú cưng phong cách Hồng Đào Tối Giản: tắm sấy, cắt tỉa, nâng cấp tiệm và sưu tầm sổ tay thú cưng.">
+  <meta name="theme-color" content="#ffded7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Thương Pet Spa">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%23ffe0d8'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='34'>🐾</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="peach-minimal">
+  <!-- Splash Screen -->
+  <div id="app-splash" role="status" aria-live="polite" aria-label="Đang tải Thương Pet Spa">
+    <div class="splash-bubbles" aria-hidden="true">
+      <span class="splash-bubble" style="left:10%;width:32px;height:32px;--dur:6.6s;--del:0s"></span>
+      <span class="splash-bubble" style="left:24%;width:48px;height:48px;--dur:8s;--del:.8s"></span>
+      <span class="splash-bubble" style="left:42%;width:24px;height:24px;--dur:5.8s;--del:1.4s"></span>
+      <span class="splash-bubble" style="left:60%;width:42px;height:42px;--dur:7.2s;--del:.3s"></span>
+      <span class="splash-bubble" style="left:78%;width:52px;height:52px;--dur:8.6s;--del:1.9s"></span>
+      <span class="splash-bubble" style="left:90%;width:26px;height:26px;--dur:6.2s;--del:.7s"></span>
+    </div>
+    <div class="splash-card">
+      <span class="splash-brand-badge">✿ THƯƠNG PET SPA</span>
+      <div class="splash-stage">
+        <div class="splash-halo" aria-hidden="true"></div>
+        <span class="splash-sparkle s1" aria-hidden="true">✦</span>
+        <span class="splash-sparkle s2" aria-hidden="true">✨</span>
+        <span class="splash-sparkle s3" aria-hidden="true">🫧</span>
+        <div id="splash-pet-host" class="splash-pet-host"></div>
+        <div class="splash-foam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <h1 class="splash-title">Thương Pet Spa</h1>
+      <p class="splash-sub">Chăm chút dịu dàng cho từng chiếc đuôi nhỏ</p>
+      <div class="splash-progress-wrap" aria-hidden="true">
+        <div class="splash-progress-fill" id="splash-progress-fill">
+          <span class="splash-progress-paw">🐾</span>
+        </div>
+      </div>
+      <p class="splash-status" id="splash-status">🛁 Đang hâm ấm nước tắm...</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <main class="game-shell" id="game">
+    <!-- Topbar -->
+    <header class="topbar card">
+      <div class="brand">
+        <span class="brand-mark">✿</span>
+        <div>
+          <strong id="shop-name-display">Thương Pet Spa</strong>
+          <small>Spa thú cưng</small>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat"><small>NGÀY</small><strong id="day">1</strong></div>
+        <div class="stat money"><small>VỐN</small><strong id="money">500.000đ</strong></div>
+        <div class="stat rating fame-stat-trigger" id="fame-stat" role="button" tabindex="0" title="Xem các mốc Danh Tiếng">
+          <small>DANH TIẾNG <span class="fame-info-dot" aria-hidden="true">i</span></small>
+          <strong id="rating">🐾 300</strong>
+        </div>
+        <div class="stat clock"><small>GIỜ TIỆM</small><strong id="clock">08:00</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="header-action" id="reviews-button" type="button">Đánh giá</button>
+        <button class="header-action lb-action" id="leaderboard-open" type="button">🏆 BXH</button>
+        <button class="header-action help-action" id="header-help" type="button" aria-label="Hướng dẫn chơi">?</button>
+        <button class="header-action pause-action" id="pause-game" type="button" hidden aria-label="Tạm dừng">Ⅱ</button>
+        <button class="header-action backup-action" id="backup-open" type="button">Lưu trữ</button>
+        <button class="sound-button" id="sound-toggle" type="button" aria-label="Bật tắt âm thanh" title="Âm thanh & Nhạc nền">♫</button>
+      </div>
+    </header>
+
+    <!-- Welcome Panel -->
+    <section class="welcome card" id="welcome-panel" aria-labelledby="welcome-title" hidden>
+      <div class="welcome-hero" aria-hidden="true">
+        <span class="wh-bubble b1"></span>
+        <span class="wh-bubble b2"></span>
+        <span class="wh-bubble b3"></span>
+        <span class="wh-sparkle s1">✦</span>
+        <span class="wh-sparkle s2">✨</span>
+        <div class="welcome-pet-trio" id="welcome-pet-trio"></div>
+        <div class="welcome-hero-foam"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <span class="eyebrow" id="welcome-eyebrow">XIN CHÀO, CHỦ TIỆM MỚI!</span>
+      <h1 id="welcome-title">Đặt tên cho tiệm spa của bạn</h1>
+      <p id="welcome-description">Tiệm sẽ mang tên bạn chọn và tự động lưu ngay trên trình duyệt. Bạn có thể đổi tên bất kỳ lúc nào.</p>
+      <div class="welcome-highlights">
+        <span>🛁 Mini-game chạm &amp; kéo mượt mà</span>
+        <span>📖 Sổ tay 12 giống · 5 bậc hiếm</span>
+        <span>🏆 Đua Top BXH Chủ Tiệm</span>
+      </div>
+      <div id="welcome-input-area">
+        <form id="welcome-form" novalidate>
+          <label for="shop-name-input">Tên tiệm của bạn</label>
+          <input id="shop-name-input" name="shopName" type="text" maxlength="28" placeholder="Ví dụ: Thương Pet Spa, Tiệm Bông Nhỏ..." autocomplete="off" required>
+          <small class="input-help">Từ 2 đến 28 ký tự</small>
+          <button class="primary-button" type="submit">Mở tiệm ngay <span>→</span></button>
+        </form>
+      </div>
+      <div class="welcome-resume-actions" id="welcome-resume-actions" hidden>
+        <button class="primary-button" id="welcome-continue" type="button">Tiếp tục quản lý tiệm <span>→</span></button>
+        <button class="secondary-button" id="welcome-new-game" type="button">Chơi lại lượt mới</button>
+      </div>
+      <p class="welcome-local-note">💾 Tự động lưu cục bộ · Hỗ trợ Xuất/Nhập mã lưu để chuyển máy bất cứ lúc nào</p>
+    </section>
+
+    <!-- Tutorial Panel -->
+    <section class="tutorial card" id="tutorial-panel" aria-labelledby="tutorial-title" hidden>
+      <div class="tut-top-meta">
+        <span class="eyebrow" id="tut-step-eyebrow">HƯỚNG DẪN · BƯỚC 1 / 4</span>
+        <div class="tut-dots" id="tutorial-dots" aria-hidden="true"></div>
+      </div>
+      <div id="tutorial-slide-host" class="tut-slide-host"></div>
+      <div class="tutorial-actions">
+        <button class="secondary-button" id="tutorial-prev" type="button" hidden>← Trước</button>
+        <button class="secondary-button" id="skip-tutorial" type="button">Bỏ qua</button>
+        <button class="primary-button" id="tutorial-continue" type="button">Tiếp theo <span>→</span></button>
+      </div>
+    </section>
+
+    <!-- Prep Phase Panel -->
+    <section class="prep card" id="prep-panel" hidden>
+      <div class="prep-heading">
+        <div>
+          <span class="eyebrow">TRƯỚC GIỜ ĐÓN KHÁCH</span>
+          <h1>Chuẩn bị quầy spa</h1>
+          <p>Kiểm tra kho vật tư, nâng cấp tiệm và điều chỉnh giá dịch vụ trước khi mở cửa.</p>
+        </div>
+        <div class="prep-purse">Ví tiền <strong id="prep-money">500.000đ</strong></div>
+      </div>
+      <div class="prep-links">
+        <button class="chip-button" id="rename-shop" type="button">✏️ Đổi tên tiệm</button>
+        <button class="chip-button" id="open-petdex" type="button">📖 Sổ tay thú cưng</button>
+        <button class="chip-button" id="bgm-toggle-prep" type="button">🎵 Nhạc nền: Bật</button>
+      </div>
+      <div class="daily-event" id="daily-event"></div>
+      <section class="daily-menu">
+        <div>
+          <span class="eyebrow">MENU HÔM NAY</span>
+          <strong>Dịch vụ đang phục vụ</strong>
+        </div>
+        <div id="menu-today" class="menu-today"></div>
+      </section>
+
+      <nav class="prep-tabs" role="tablist" aria-label="Quản lý tiệm">
+        <button id="prep-tab-stock" class="prep-tab active" type="button" role="tab" aria-selected="true" data-tab="stock">Kho vật tư</button>
+        <button id="prep-tab-upgrades" class="prep-tab" type="button" role="tab" aria-selected="false" data-tab="upgrades">Nâng cấp</button>
+        <button id="prep-tab-pricing" class="prep-tab" type="button" role="tab" aria-selected="false" data-tab="pricing">Giá bán</button>
+        <button id="prep-tab-reviews" class="prep-tab" type="button" role="tab" aria-selected="false" data-tab="reviews">Đánh giá</button>
+        <button id="prep-tab-summary" class="prep-tab" type="button" role="tab" aria-selected="false" data-tab="summary">Báo cáo</button>
+      </nav>
+
+      <div class="prep-tab-panels">
+        <!-- Stock Tab -->
+        <section id="prep-panel-stock" class="prep-tab-panel active" role="tabpanel">
+          <div class="stock-header">
+            <div class="forecast-pill"><span>👥 Dự báo hôm nay</span><strong id="forecast-customers">~5 khách</strong></div>
+            <div class="stock-filters" role="group" aria-label="Lọc loại vật tư">
+              <button type="button" class="stock-filter active" data-stock-filter="all">Tất cả</button>
+              <button type="button" class="stock-filter" data-stock-filter="shampoo">Sữa tắm</button>
+              <button type="button" class="stock-filter" data-stock-filter="scent">Tinh dầu</button>
+              <button type="button" class="stock-filter" data-stock-filter="accessory">Phụ kiện</button>
+              <button type="button" class="stock-filter" data-stock-filter="consumable">Khăn tắm</button>
+            </div>
+          </div>
+          <div class="supply-grid" id="supply-grid"></div>
+          <p class="stock-legend">Tồn: đang có trong kho · Khăn tắm dùng 1 chiếc mỗi lượt khách</p>
+          <div class="stock-cart-bar">
+            <div class="prep-total">
+              <span>Chi phí cố định hôm nay</span>
+              <strong id="fixed-cost-display">100.000đ</strong>
+            </div>
+            <div class="stock-cart-actions">
+              <button class="secondary-button" id="quick-restock" type="button">⚡ Gợi ý nhập nhanh</button>
+              <button class="primary-button restock-commit-button" id="commit-restock" type="button" disabled>Nhập hàng · 0đ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Upgrades Tab -->
+        <section id="prep-panel-upgrades" class="prep-tab-panel" role="tabpanel" hidden>
+          <div class="upgrade-subtabs" role="tablist" aria-label="Danh mục nâng cấp">
+            <button type="button" class="upgrade-subtab active" data-upgrade-tab="shampoo">🧴 Sữa tắm</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="scent">🪻 Tinh dầu</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="accessory">🎀 Phụ kiện</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="equipment">⚙️ Trang bị</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="decor">🪴 Trang trí</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="themes">🎨 Theme</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="staff">🧑‍🔧 Nhân viên</button>
+            <button type="button" class="upgrade-subtab" data-upgrade-tab="campaign">📣 Quảng cáo</button>
+          </div>
+          <div id="upgrade-list" class="upgrade-list"></div>
+        </section>
+
+        <!-- Pricing Tab -->
+        <section id="prep-panel-pricing" class="prep-tab-panel" role="tabpanel" hidden>
+          <section class="pricing-panel">
+            <div>
+              <span class="eyebrow">BẢNG GIÁ DỊCH VỤ &amp; PHỤ THU</span>
+              <small>Giá hợp lý giúp khách vui vẻ tặng thêm tip; giá quá cao có thể giảm số lượng khách ghé.</small>
+            </div>
+            <label>Tắm sấy cơ bản <span><button type="button" data-price="bath" data-change="-10000">−</button><strong id="bath-price">85.000đ</strong><button type="button" data-price="bath" data-change="10000">+</button></span></label>
+            <label>Cắt tỉa tạo kiểu <span><button type="button" data-price="trim" data-change="-10000">−</button><strong id="trim-price">45.000đ</strong><button type="button" data-price="trim" data-change="10000">+</button></span></label>
+            <label>Cắt móng / Vệ sinh tai <span><button type="button" data-price="care" data-change="-5000">−</button><strong id="care-price">35.000đ</strong><button type="button" data-price="care" data-change="5000">+</button></span></label>
+            <label>Phụ thu bé lớn (L) <span><button type="button" data-price="largePetSurcharge" data-change="-5000">−</button><strong id="large-surcharge-price">30.000đ</strong><button type="button" data-price="largePetSurcharge" data-change="5000">+</button></span></label>
+          </section>
+          <div id="product-pricing-grid" class="product-pricing-grid"></div>
+        </section>
+
+        <!-- Reviews Tab -->
+        <section id="prep-panel-reviews" class="prep-tab-panel" role="tabpanel" hidden>
+          <div id="prep-review-overview" class="review-overview"></div>
+          <div id="prep-review-feed" class="review-feed"></div>
+        </section>
+
+        <!-- Summary / Analytics Tab -->
+        <section id="prep-panel-summary" class="prep-tab-panel" role="tabpanel" hidden>
+          <div id="analytics-report" class="analytics-report"></div>
+        </section>
+      </div>
+
+      <div class="stock-warning" id="stock-warning" hidden></div>
+      <button class="primary-button open-button" id="open-shop" type="button">Mở cửa đón khách <span>→</span></button>
+    </section>
+
+    <!-- Active Shift Workspace -->
+    <section class="workspace" id="workspace" hidden>
+      <!-- Left Column: Queue & Ticket -->
+      <aside class="left-column">
+        <section class="waiting card">
+          <div class="section-heading">
+            <div><span class="eyebrow">SẢNH CHỜ</span><h2>Khách đang đợi</h2></div>
+            <span class="queue-pill" id="queue-count">0 đang chờ</span>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+          <div class="staff-parallel-status" id="staff-parallel-status" hidden></div>
+        </section>
+
+        <section class="ticket card" id="ticket">
+          <div class="ticket-head">
+            <span class="eyebrow">PHIẾU CHĂM SÓC</span>
+            <span class="ticket-id" id="ticket-id">#001</span>
+          </div>
+          <div class="customer-badges" id="ticket-badges" hidden></div>
+          <h2 id="pet-name">Chờ khách...</h2>
+          <p class="owner-line" id="owner-name">Sảnh đang yên ắng</p>
+          <blockquote class="customer-quote" id="customer-quote">Hãy đón bé từ sảnh chờ lên bàn spa nhé!</blockquote>
+          <div class="order-keywords" id="order-keywords"></div>
+          <div class="ticket-controls" id="ticket-controls" hidden>
+            <button class="primary-button" id="accept-customer" type="button">Đưa bé lên bàn</button>
+            <button class="secondary-button" id="refuse-customer" type="button">Từ chối (3★)</button>
+          </div>
+          <p class="ticket-note">Các bước chăm sóc hôm nay:</p>
+          <ol id="order-steps"></ol>
+          <div class="ticket-footer">
+            <span>Dự kiến</span>
+            <strong id="service-price">0đ</strong>
+          </div>
+          <div class="pet-deadline">
+            <span>Kiên nhẫn của bé</span>
+            <strong id="pet-countdown">—</strong>
+          </div>
+          <button class="inline-refuse-btn" id="inline-refuse" type="button" hidden>Hủy đơn hiện tại (2★)</button>
+        </section>
+      </aside>
+
+      <!-- Center Stage: Spa Table -->
+      <section class="spa-stage card" id="spa-stage">
+        <div class="stage-top">
+          <div><span class="eyebrow">KHU VỰC CHĂM SÓC</span><h2>Bàn spa</h2></div>
+          <div class="stage-top-right">
+            <button class="chore-button" id="chore-button" type="button" hidden>🧹 Dọn bàn (+Buff)</button>
+            <span class="stage-badge" id="stage-status">Sẵn sàng</span>
+          </div>
+        </div>
+
+        <div class="stage-scene" id="stage-scene">
+          <div class="event-ribbon" id="event-ribbon" hidden></div>
+          <div class="closing-banner" id="closing-banner" hidden>🌙 19:00 đã đến giờ đóng cửa! Hãy chăm nốt khách đang chờ nhé</div>
+          <div class="staff-banner" id="staff-banner" hidden></div>
+
+          <div class="window" id="stage-window">
+            <span id="window-celestial">☀</span>
+            <i></i><i></i><i></i>
+          </div>
+          <div class="shelf"><span>✿</span><span>♡</span><span>✿</span></div>
+          <div class="stage-decor" id="stage-decor" aria-hidden="true"></div>
+
+          <!-- Shower Tool -->
+          <div class="shower-tool station-tool" id="shower-tool" role="button" tabindex="0" aria-label="Vòi sen">
+            <svg class="tool-art" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M44 10c-9 0-16 6-18 15l9 4c2-6 5-10 11-10h8V10z" fill="#e6c8c3" stroke="#6c4d49" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M12 31c0-6 8-10 18-8 9 2 16 8 14 14l-3 5-30-6z" fill="#fff7f5" stroke="#6c4d49" stroke-width="2.4" stroke-linejoin="round"/>
+              <ellipse cx="26" cy="40" rx="15" ry="5" transform="rotate(12 26 40)" fill="#f3b6a9" stroke="#6c4d49" stroke-width="2.2"/>
+            </svg>
+            <small>Vòi sen</small>
+            <i class="water-stream" id="water-stream"></i>
+          </div>
+
+          <!-- Pet Display Area -->
+          <div class="pet-wrap" id="pet-wrap" title="Chạm để vuốt ve bé (+4s kiên nhẫn)">
+            <div id="pet-art" class="pet-art"></div>
+            <div class="product-drops" id="product-drops" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+            <div class="soap-overlay" id="soap-overlay" aria-hidden="true" hidden>
+              <span class="foam-patch patch-head"></span>
+              <span class="foam-patch patch-neck"></span>
+              <span class="foam-patch patch-back"></span>
+              <span class="foam-patch patch-belly"></span>
+              <span class="soap-bubble bubble-one">🫧</span>
+              <span class="soap-bubble bubble-two">🫧</span>
+            </div>
+            <div class="pet-sparkles" id="pet-sparkles"></div>
+          </div>
+
+          <div class="emotion" id="emotion">♡</div>
+          <div class="pet-timer-badge" id="pet-timer-badge" hidden><span>⏳</span><strong id="pet-timer-stage">—</strong></div>
+          <div class="stage-caption" id="stage-caption">Chọn khách ở sảnh chờ để bắt đầu!</div>
+
+          <div class="table">
+            <div class="table-top"></div>
+            <div class="table-leg left"></div>
+            <div class="table-leg right"></div>
+            <div class="table-shelf"></div>
+          </div>
+
+          <!-- Interactive Table Tools -->
+          <div class="table-tool brush-tool station-tool" id="brush-tool" role="button" tabindex="0" aria-label="Lược gỡ rối" hidden>
+            <span class="tool-emoji">🪮</span><small>Gỡ rối</small>
+          </div>
+          <div class="table-tool soap-tool station-tool" id="soap-tool" role="button" tabindex="0" aria-label="Bọt xà phòng" hidden>
+            <span class="tool-emoji">🧼</span><small>Chà bọt</small>
+          </div>
+          <div class="table-tool dryer-tool station-tool" id="dryer-tool" role="button" tabindex="0" aria-label="Máy sấy" hidden>
+            <span class="tool-emoji">💨</span><small>Máy sấy</small>
+          </div>
+          <div class="table-tool scissors-tool station-tool" id="scissors-tool" role="button" tabindex="0" aria-label="Kéo tỉa" hidden>
+            <span class="tool-emoji">✂️</span><small>Cắt tỉa</small>
+          </div>
+        </div>
+
+        <!-- Manual Mini-Game Station -->
+        <div class="manual-station" id="manual-station">
+          <div class="station-toolbar">
+            <div class="temperature-picker" id="temperature-picker" aria-label="Chọn nhiệt độ nước">
+              <button class="temperature-option" id="warm-water" type="button" data-temperature="warm">☀️ Nước ấm</button>
+              <button class="temperature-option" id="cool-water" type="button" data-temperature="cool">❄️ Nước mát</button>
+            </div>
+            <span id="station-state" class="station-badge">Sẵn sàng đón bé</span>
+            <button class="redo-step-button" id="redo-step" type="button" hidden title="Làm lại bước này">↺ Làm lại</button>
+          </div>
+
+          <div class="station-progress">
+            <span id="progress-label">Tiến trình</span>
+            <div class="progress-track">
+              <div id="progress-fill"></div>
+              <i id="rinse-zone" hidden></i>
+            </div>
+            <strong id="progress-text">0%</strong>
+            <div class="heat-meter" id="heat-meter" hidden>
+              <small>🌡️ Nhiệt</small>
+              <div class="progress-track heat-bar-track"><div id="heat-progress"></div></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Mini-game Action Area -->
+          <div class="minigame-controls" id="minigame-controls">
+            <!-- Scrub / Detangle / Ear Clean Gesture Pad -->
+            <div class="manual-step" id="gesture-step" hidden>
+              <div class="gesture-pad" id="gesture-pad" role="button" tabindex="0">
+                <span id="gesture-pad-text">Kéo qua lại trên vùng này để chăm sóc bé</span>
+              </div>
+            </div>
+
+            <!-- Rinse Hold -->
+            <div class="manual-step" id="rinse-step" hidden>
+              <p class="step-hint">Giữ nút để xả nước và <strong>thả tay đúng vùng xanh lá</strong> trên thanh tiến trình!</p>
+              <button class="hold-button" id="rinse-hold" type="button">🚿 Giữ để xả nước</button>
+            </div>
+
+            <!-- Dryer Hold -->
+            <div class="manual-step" id="dry-step" hidden>
+              <p class="step-hint">Giữ để sấy khô — <strong>nhả tay khi thanh nhiệt gần vạch đỏ</strong> để bé không bị nóng!</p>
+              <button class="hold-button" id="dryer-hold" type="button">💨 Giữ máy sấy</button>
+            </div>
+
+            <!-- Timing Bar (Trim / Nail Care) -->
+            <div class="manual-step" id="timing-step" hidden>
+              <p class="step-hint" id="timing-instruction">Bấm nút (hoặc phím Space) khi kim chạy vào <strong>vùng xanh lá</strong>!</p>
+              <div class="timing-bar" id="timing-bar">
+                <div class="timing-zone" id="timing-zone"></div>
+                <div class="timing-cursor" id="timing-cursor"></div>
+              </div>
+              <div class="timing-footer">
+                <span id="timing-counter">Nhát cắt: 0 / 3</span>
+                <button class="primary-button" id="timing-hit-btn" type="button">✂️ Bấm đúng nhịp! (Space)</button>
+              </div>
+            </div>
+
+            <!-- Pick Supply Prompt (Shampoo / Scent / Accessory) -->
+            <div class="manual-step" id="pick-step" hidden>
+              <p class="step-hint" id="pick-instruction">Chọn đúng sản phẩm theo phiếu chăm sóc ở bảng <strong>Vật tư sử dụng</strong> bên phải →</p>
+            </div>
+
+            <!-- Complete Order -->
+            <div class="manual-step" id="complete-step" hidden>
+              <p class="step-hint">✨ Bé đã thơm tho và xinh xắn rồi! Hãy hoàn tất và tính tiền nhé.</p>
+              <button class="primary-button" id="complete-order" type="button">✨ Hoàn thành &amp; Tính tiền</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Supplies & Inventory -->
+      <aside class="right-column">
+        <section class="tools-card card">
+          <div class="section-heading">
+            <div><span class="eyebrow">VẬT TƯ SỬ DỤNG</span><h2>Sữa tắm &amp; phụ kiện</h2></div>
+          </div>
+          <div class="tool-cat-tabs" id="tool-cat-tabs" role="tablist" aria-label="Nhóm vật tư">
+            <button type="button" class="tool-cat-tab active" data-tool-cat="shampoo">🧴 Sữa tắm</button>
+            <button type="button" class="tool-cat-tab" data-tool-cat="scent">🪻 Tinh dầu</button>
+            <button type="button" class="tool-cat-tab" data-tool-cat="accessory">🎀 Phụ kiện</button>
+          </div>
+          <div class="tool-grid" id="extra-grid"></div>
+          <div class="tool-tip" id="tool-tip">Chọn vật tư đúng theo yêu cầu trên phiếu chăm sóc.</div>
+        </section>
+
+        <section class="supplies-card card">
+          <div class="section-heading">
+            <div><span class="eyebrow">TRONG KHO</span><h2>Tồn kho nhanh</h2></div>
+            <button class="link-button" id="restock-shortcut" type="button">+ Nhập gấp</button>
+          </div>
+          <div class="inventory-list" id="inventory-list"></div>
+        </section>
+
+        <button class="finish-button" id="finish-day" type="button" hidden>🌙 Tổng kết ngày</button>
+      </aside>
+    </section>
+
+    <!-- Day Summary -->
+    <section class="day-summary card" id="summary" hidden>
+      <div class="summary-decoration">✿</div>
+      <span class="eyebrow" id="summary-eyebrow">TIỆM ĐÃ ĐÓNG CỬA</span>
+      <h1 id="summary-title">Một ngày thật ấm áp!</h1>
+      <p id="summary-subtitle">Các bé đều đã được chăm sóc chu đáo.</p>
+      <div class="summary-stats" id="summary-stats"></div>
+      <div class="summary-ledger" id="summary-ledger"></div>
+      <div class="summary-forecast" id="summary-event-forecast" hidden></div>
+      <button class="primary-button" id="next-day" type="button">Chuẩn bị ngày mới <span>→</span></button>
+      <button class="secondary-button" id="restart-game" type="button" hidden>Bắt đầu lại từ Ngày 1</button>
+    </section>
+
+    <!-- Modals -->
+    <section class="overlay-modal" id="reviews-modal" hidden>
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="reviews-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">SỔ ĐÁNH GIÁ</span>
+        <h2>Khách nói gì về tiệm</h2>
+        <div id="modal-review-overview" class="review-overview"></div>
+        <div class="review-feed" id="review-feed"></div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="reply-modal" hidden>
+      <div class="modal-card reply-card">
+        <button class="modal-close" type="button" data-close="reply-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">PHẢN HỒI ĐÁNH GIÁ</span>
+        <h2 id="reply-modal-title">Trả lời khách</h2>
+        <div id="reply-modal-quote" class="reply-original"></div>
+        <label for="reply-input">Lời phản hồi của tiệm</label>
+        <textarea id="reply-input" rows="3" maxlength="200" placeholder="Cảm ơn bạn đã góp ý, tiệm sẽ chăm chút kỹ hơn..."></textarea>
+        <p class="modal-hint">Trả lời lịch sự đánh giá ≤ 3★ (từ 8 ký tự trở lên) giúp hồi phục +3🐾 danh tiếng (tối đa +12🐾/ngày).</p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close="reply-modal">Huỷ</button>
+          <button class="primary-button" id="reply-submit" type="button">Gửi phản hồi</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="pause-modal" hidden>
+      <div class="modal-card pause-card">
+        <span class="eyebrow">CA LÀM ĐANG TẠM DỪNG</span>
+        <h2>Tiệm nghỉ tay một chút nhé</h2>
+        <p class="modal-subtitle">Đồng hồ và độ kiên nhẫn của các bé đang được giữ nguyên.</p>
+        <button class="primary-button" id="pause-resume" type="button">Tiếp tục chơi <span>→</span></button>
+        <button class="secondary-button" id="pause-bgm" type="button">🎵 Nhạc nền Lofi: Đang bật</button>
+        <button class="secondary-button" id="pause-sfx" type="button">🔊 Hiệu ứng âm thanh: Đang bật</button>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="backup-modal" hidden>
+      <div class="modal-card backup-card">
+        <button class="modal-close" type="button" data-close="backup-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">LƯU TRỮ &amp; HỒ SƠ</span>
+        <h2>Quản lý dữ liệu tiệm</h2>
+        <div class="save-info-box">
+          <strong>💾 Tự động lưu trên trình duyệt</strong>
+          <small>Tiến trình của bạn được lưu tự động sau mỗi thao tác. Bạn có thể xuất tệp sao lưu JSON để chuyển sang máy khác.</small>
+          <div class="modal-actions">
+            <button class="primary-button" id="export-save-btn" type="button">⬇️ Xuất tệp lưu</button>
+            <label class="secondary-button file-upload-btn">
+              ⬆️ Nhập tệp lưu
+              <input type="file" id="import-save-input" accept="application/json" hidden>
+            </label>
+          </div>
+        </div>
+        <div class="avatar-picker-section">
+          <span class="eyebrow">BIỂU TƯỢNG TIỆM (BXH)</span>
+          <div class="avatar-picker-grid" id="avatar-picker-grid"></div>
+        </div>
+        <div class="danger-zone">
+          <button class="secondary-button danger-btn" id="account-restart-btn" type="button">🔄 Chơi lại từ Ngày 1</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="fame-modal" hidden>
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="fame-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">CẤP BẬC DANH TIẾNG</span>
+        <h2>Các mốc danh hiệu tiệm</h2>
+        <div id="fame-modal-body"></div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="petdex-modal" hidden>
+      <div class="modal-card petdex-modal-card">
+        <button class="modal-close" type="button" data-close="petdex-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">SỔ TAY KHÁCH QUEN</span>
+        <h2>📖 Sổ tay Thú cưng</h2>
+        <div id="petdex-modal-body"></div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="leaderboard-modal" hidden>
+      <div class="modal-card lb-modal-card">
+        <button class="modal-close" type="button" data-close="leaderboard-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">ĐUA TOP CHỦ TIỆM</span>
+        <h2>🏆 Bảng Xếp Hạng</h2>
+        <div class="lb-tabs">
+          <button type="button" class="prep-tab active" data-lb-tab="fame">🐾 Danh tiếng</button>
+          <button type="button" class="prep-tab" data-lb-tab="money">💰 Giàu nhất</button>
+          <button type="button" class="prep-tab" data-lb-tab="day">📅 Bền bỉ</button>
+        </div>
+        <div id="lb-self-banner" class="lb-self-banner"></div>
+        <div id="lb-list" class="lb-list"></div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="open-shop-confirm-modal" hidden>
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="open-shop-confirm-modal" aria-label="Đóng">×</button>
+        <div class="summary-decoration">🔔</div>
+        <span class="eyebrow">XÁC NHẬN MỞ CỬA</span>
+        <h2 id="open-shop-confirm-title">Mở cửa đón khách?</h2>
+        <p class="modal-subtitle" id="open-shop-confirm-summary"></p>
+        <p class="stock-warning" id="open-shop-confirm-warn" hidden></p>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close="open-shop-confirm-modal">Quay lại chuẩn bị</button>
+          <button class="primary-button" id="open-shop-confirm-yes" type="button">✅ Mở cửa ngay!</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="timeout-modal" hidden>
+      <div class="modal-card">
+        <div class="summary-decoration warn-deco">⏰</div>
+        <span class="eyebrow">HẾT THỜI GIAN PHỤC VỤ</span>
+        <h2 id="timeout-modal-title">Bé đã rời tiệm</h2>
+        <div class="timeout-pet-preview" id="timeout-modal-pet"></div>
+        <p class="modal-subtitle" id="timeout-modal-desc">Hết thời gian kiên nhẫn nên khách đành đưa bé về.</p>
+        <div class="timeout-penalty-pill" id="timeout-modal-penalty">2★ · −18🐾 danh tiếng</div>
+        <button class="primary-button" id="timeout-modal-ok" type="button" style="width:100%;margin-top:12px">Đã hiểu · Tiếp tục</button>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="help-modal" hidden>
+      <div class="modal-card help-modal-card">
+        <button class="modal-close" type="button" data-close="help-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">TRA CỨU NHANH</span>
+        <h2>📖 Hướng dẫn cách chơi</h2>
+        <div class="help-section">
+          <h3>🛁 Thao tác chăm sóc</h3>
+          <ul class="help-quick-list">
+            <li><strong>Đọc kỹ phiếu:</strong> Chọn đúng nhiệt độ nước (ấm/mát), sữa tắm, tinh dầu và phụ kiện khách yêu cầu.</li>
+            <li><strong>Chà bọt · Gỡ rối · Lau tai:</strong> Kéo chuột hoặc ngón tay qua lại trên vùng thao tác.</li>
+            <li><strong>Xả nước:</strong> Nhấn giữ nút xả nước và thả tay khi thanh chạy vào <b>vùng xanh lá</b>.</li>
+            <li><strong>Sấy khô:</strong> Giữ nút sấy và canh thanh nhiệt — nhả tay 1 giây khi gần vạch đỏ.</li>
+            <li><strong>Cắt tỉa &amp; Cắt móng:</strong> Nhấn nút (hoặc phím <kbd>Space</kbd>) đúng lúc kim lướt qua <b>vùng xanh lá</b>.</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>⭐ Mẹo đạt 5★ &amp; Nâng cấp</h3>
+          <ul class="help-quick-list">
+            <li><strong>Vuốt ve bé:</strong> Chạm trực tiếp vào thú cưng trên bàn để hồi +4 giây kiên nhẫn (có thời gian hồi chiêu).</li>
+            <li><strong>Khách quen (💛):</strong> Đạt 3 lần 5★ với cùng một giống thú cưng để tăng tip &amp; danh tiếng.</li>
+            <li><strong>Khách VIP (👑):</strong> Ghé từ Ngày 4+ khi danh tiếng cao — thưởng tiền và danh tiếng lớn.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" id="help-open-tutorial" type="button">📖 Xem lại hướng dẫn 4 bước</button>
+          <button class="primary-button" type="button" data-close="help-modal">Đã hiểu</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer>
+      <span id="footer-shop-name">Thương Pet Spa</span> <span>·</span> chăm chút dịu dàng cho từng chiếc đuôi nhỏ
+    </footer>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/pets-svg.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

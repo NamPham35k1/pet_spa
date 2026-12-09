@@ -1,0 +1,107 @@
+/* ==========================================================================
+   PEACH PAW SPA — DESIGN TOKENS (HỒNG ĐÀO TỐI GIẢN)
+   Chỉnh sửa các biến màu tại đây để reskin toàn bộ giao diện trong 1 phút.
+   ========================================================================== */
+
+:root,
+body[data-theme="peach-minimal"] {
+  /* Core Palette: Hồng Đào Tối Giản (Soft Peach-Rose & Warm Milk) */
+  --bg-page: #fdf7f5;
+  --bg-gradient: radial-gradient(circle at 12% 10%, #ffffff 0%, #fdf2ee 48%, #f8e7e4 100%);
+  --bg-surface: rgba(255, 255, 255, 0.92);
+  --bg-surface-solid: #ffffff;
+  --bg-subtle: #fcf3f0;
+  --bg-pill: #fff0ec;
+
+  /* Brand & Accent */
+  --accent: #e57a77;
+  --accent-hover: #d86562;
+  --accent-soft: #fde4df;
+  --accent-gradient: linear-gradient(135deg, #f2968b 0%, #e57a77 100%);
+  --peach-gold: #f5b982;
+
+  /* Text */
+  --text-main: #3f2f2d;
+  --text-muted: #7c6763;
+  --text-soft: #a38c88;
+
+  /* Borders & Shadows */
+  --border: #f0dcd7;
+  --border-strong: #e7c8c0;
+  --shadow-sm: 0 4px 14px rgba(138, 79, 73, 0.06);
+  --shadow-md: 0 12px 32px rgba(138, 79, 73, 0.09);
+  --shadow-lg: 0 22px 54px rgba(138, 79, 73, 0.16);
+
+  /* Stage Scene */
+  --stage-wall: linear-gradient(180deg, #fff9f7 0%, #fdeee9 68%, #f8dfd7 100%);
+  --table-top: #f3d5c5;
+  --table-wood: #d7ab93;
+  --table-stroke: #8e6757;
+
+  /* Semantic */
+  --green: #4fb882;
+  --green-soft: #e6f7ee;
+  --amber: #e29b38;
+  --amber-soft: #fff5e3;
+  --danger: #d95367;
+  --danger-soft: #fde8ec;
+
+  /* Radius & Font */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-display: 'Quicksand', 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+/* Unlockable Theme: Matcha & Kem Bơ */
+body[data-theme="matcha-cream"] {
+  --bg-page: #f5f8f2;
+  --bg-gradient: radial-gradient(circle at 12% 10%, #ffffff 0%, #eff5ea 50%, #e3eedd 100%);
+  --bg-subtle: #f1f6ec;
+  --bg-pill: #e9f2e1;
+  --accent: #6ea375;
+  --accent-hover: #5b8f62;
+  --accent-soft: #dcecd9;
+  --accent-gradient: linear-gradient(135deg, #88bc8d 0%, #63966a 100%);
+  --text-main: #2f3b31;
+  --text-muted: #5f7061;
+  --border: #d7e4d2;
+  --border-strong: #c2d6bc;
+  --stage-wall: linear-gradient(180deg, #fafdf8 0%, #eef5e8 68%, #dfe9d8 100%);
+}
+
+/* Unlockable Theme: Lavender & Bầu Trời */
+body[data-theme="lavender-sky"] {
+  --bg-page: #f7f5fc;
+  --bg-gradient: radial-gradient(circle at 12% 10%, #ffffff 0%, #f1eefb 50%, #e6e2f8 100%);
+  --bg-subtle: #f3f0fa;
+  --bg-pill: #ece7f9;
+  --accent: #8b7ad8;
+  --accent-hover: #7664c9;
+  --accent-soft: #e4dff8;
+  --accent-gradient: linear-gradient(135deg, #a494ea 0%, #8371d1 100%);
+  --text-main: #342f46;
+  --text-muted: #69627e;
+  --border: #dfd9f2;
+  --border-strong: #cbc2ea;
+  --stage-wall: linear-gradient(180deg, #fcfbff 0%, #f1edfc 68%, #e4def7 100%);
+}
+
+/* Unlockable Theme: Cà Phê Mật Ong */
+body[data-theme="honey-cafe"] {
+  --bg-page: #fcf8f1;
+  --bg-gradient: radial-gradient(circle at 12% 10%, #ffffff 0%, #faf1e1 50%, #f3e4cc 100%);
+  --bg-subtle: #f9f2e6;
+  --bg-pill: #f6ead4;
+  --accent: #d48c46;
+  --accent-hover: #bf7935;
+  --accent-soft: #f7e4cb;
+  --accent-gradient: linear-gradient(135deg, #e7a75f 0%, #cf843d 100%);
+  --text-main: #413224;
+  --text-muted: #7a6550;
+  --border: #ecdec8;
+  --border-strong: #dec9aa;
+  --stage-wall: linear-gradient(180deg, #fffdf8 0%, #faf0de 68%, #f2e1c4 100%);
+}

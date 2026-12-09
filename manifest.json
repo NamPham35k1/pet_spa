@@ -1,0 +1,17 @@
+{
+  "name": "Thương Pet Spa — Tiệm Spa & Chăm Sóc Thú Cưng",
+  "short_name": "Thương Pet Spa",
+  "description": "Game mô phỏng quản lý tiệm spa và chăm sóc thú cưng phong cách Hồng Đào Tối Giản.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff8f6",
+  "theme_color": "#ff9e9e",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='36' fill='%23ffe3dc'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='72'>🐾</text></svg>",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
