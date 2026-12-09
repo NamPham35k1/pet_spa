@@ -612,7 +612,15 @@
     sparkles.textContent = !step ? '✨ ✨' : '';
     $('emotion').textContent = !step ? '💖' : mood === 'impatient' ? '💢' : '♡';
     $('stage-status').textContent = step ? `Bước ${currentOrder.stepIndex + 1}/${currentOrder.steps.length}` : 'Hoàn thành!';
-    $('stage-caption').textContent = step ? step.label : `Bé ${currentOrder.nickname} đã sẵn sàng tỏa sáng!`;
+    const captionMap = {
+      detangle: '🪮 Kéo lược chải trực tiếp trên người bé!',
+      scrub: '🧼 Kéo xà phòng chà bọt trực tiếp trên người bé!',
+      rinse: '🚿 Nhấn giữ lên bé hoặc Vòi sen, thả đúng vùng xanh lá!',
+      dry: '💨 Nhấn giữ lên bé hoặc Máy sấy (nhả khi gần vạch đỏ)!',
+      trim: '✂️ Chạm lên bé / bấm Space khi kim vào vùng xanh lá!',
+      care: '💅 Chạm lên bé / bấm Space khi kim vào vùng xanh lá!'
+    };
+    $('stage-caption').textContent = step ? (captionMap[step.id] || step.label) : `Bé ${currentOrder.nickname} đã sẵn sàng tỏa sáng!`;
     $('redo-step').hidden = !step || step.type === 'pick';
     updateTableTools(step);
   }
@@ -1274,9 +1282,9 @@
       showToast('↺ Đã làm mới bước hiện tại!');
     });
 
-    // Petting on table (+4s patience, 8s cooldown)
+    // Petting on table (+4s patience, 8s cooldown) — only when not actively dragging/holding a spa tool
     $('pet-wrap').addEventListener('click', () => {
-      if (!currentOrder) return;
+      if (!currentOrder || window.MiniGames.isHandlingStageAction()) return;
       const now = Date.now();
       if (now - currentOrder.pettedAt < 8000) return;
       currentOrder.pettedAt = now;

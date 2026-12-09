@@ -345,6 +345,8 @@
           <div class="table-tool scissors-tool station-tool" id="scissors-tool" role="button" tabindex="0" aria-label="Kéo tỉa" hidden>
             <span class="tool-emoji">✂️</span><small>Cắt tỉa</small>
           </div>
+          <div class="stage-drag-cursor" id="stage-drag-cursor" aria-hidden="true" hidden>🧼</div>
+          <div class="stage-particles" id="stage-particles" aria-hidden="true"></div>
         </div>
 
         <!-- Manual Mini-Game Station -->
@@ -376,19 +378,19 @@
             <!-- Scrub / Detangle / Ear Clean Gesture Pad -->
             <div class="manual-step" id="gesture-step" hidden>
               <div class="gesture-pad" id="gesture-pad" role="button" tabindex="0">
-                <span id="gesture-pad-text">Kéo qua lại trên vùng này để chăm sóc bé</span>
+                <span id="gesture-pad-text">Kéo chà trực tiếp trên người bé (hoặc kéo trên ô này)</span>
               </div>
             </div>
 
             <!-- Rinse Hold -->
             <div class="manual-step" id="rinse-step" hidden>
-              <p class="step-hint">Giữ nút để xả nước và <strong>thả tay đúng vùng xanh lá</strong> trên thanh tiến trình!</p>
+              <p class="step-hint">Nhấn giữ <strong>trực tiếp lên bé / Vòi sen</strong> (hoặc nút dưới) và thả tay đúng <strong>vùng xanh lá</strong>!</p>
               <button class="hold-button" id="rinse-hold" type="button">🚿 Giữ để xả nước</button>
             </div>
 
             <!-- Dryer Hold -->
             <div class="manual-step" id="dry-step" hidden>
-              <p class="step-hint">Giữ để sấy khô — <strong>nhả tay khi thanh nhiệt gần vạch đỏ</strong> để bé không bị nóng!</p>
+              <p class="step-hint">Nhấn giữ <strong>trực tiếp lên bé / Máy sấy</strong> — nhả tay khi thanh nhiệt gần vạch đỏ!</p>
               <button class="hold-button" id="dryer-hold" type="button">💨 Giữ máy sấy</button>
             </div>
 
