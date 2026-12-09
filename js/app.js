@@ -607,8 +607,13 @@
       : step.id === 'rinse' ? 'wet'
       : 'happy';
 
+    // Show cute dirt smudges until the rinse step is completed!
+    const rinseIdx = currentOrder.steps.findIndex(st => st.id === 'rinse');
+    const isStillDirty = rinseIdx !== -1 && currentOrder.stepIndex <= rinseIdx;
+
     art.innerHTML = window.PetSVG.render(currentOrder.pet.id, {
       mood,
+      dirty: isStillDirty,
       accessory: currentOrder.wornAccessory
     });
 
@@ -1385,6 +1390,10 @@
       currentOrder.patience = Math.min(currentOrder.maxPatience, currentOrder.patience + 4);
       window.SoundFX.pet();
       $('emotion').textContent = '🥰';
+      const pw = $('pet-wrap');
+      pw.classList.remove('is-petted');
+      void pw.offsetWidth;
+      pw.classList.add('is-petted');
       updatePatienceUI();
       showToast('💛 Vuốt ve bé (+4 giây kiên nhẫn)');
     });
