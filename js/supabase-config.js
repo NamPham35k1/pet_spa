@@ -4,6 +4,6 @@
    ========================================================================== */
 
 window.SUPABASE_CONFIG = {
-  url: '',      // Ví dụ: 'https://abcdefghijklm.supabase.co'
-  anonKey: ''   // Ví dụ: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+  url: 'https://gigwwaobhgzjgvzielnx.supabase.co',
+  anonKey: 'sb_publishable_13SUv0lvtIQEIvQzuoy8Tw_FKkSPa7I'
 };
