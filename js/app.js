@@ -31,6 +31,8 @@
   let staffTimerSec = 0;
   let choreBuffActive = false;
   let furRemaining = 0;
+  let fiveStarCombo = 0;
+  let feverSeconds = 0;
   let dayStats = null;
 
   /* ---------------- Utility ---------------- */
@@ -62,6 +64,8 @@
     $('rating').textContent = `🐾 ${s.fame}`;
     $('clock').textContent = formatClock(shopMinutes);
     $('pause-game').hidden = screen !== 'shift';
+    const dot = $('quest-dot');
+    if (dot) dot.hidden = !GS.hasClaimableQuest();
   }
 
   function switchScreen(next) {
@@ -171,11 +175,13 @@
     $('fixed-cost-display').textContent = GS.formatVND(GS.getFixedCost());
     $('forecast-customers').textContent = `~${GS.getForecastCustomers()} khách`;
     $('bgm-toggle-prep').textContent = `🎵 Nhạc nền: ${window.SoundFX.isBgmOn() ? 'Bật' : 'Tắt'}`;
+    $('bgm-track-prep').textContent = `🎶 ${window.SoundFX.getTrackName()}`;
 
     $('daily-event').innerHTML = `
       <span class="daily-event-icon">${ev.icon}</span>
       <div><strong>${ev.title}</strong><small>${ev.desc}</small></div>
     `;
+    renderQuests();
 
     const menuItems = ['🛁 Tắm sấy'];
     if (s.day >= 2) menuItems.push('✂️ Cắt tỉa', '💅 Cắt móng');
@@ -339,8 +345,13 @@
     staffTimerSec = 0;
     choreBuffActive = false;
     furRemaining = 0;
+    fiveStarCombo = 0;
+    feverSeconds = 0;
     $('fur-mess-layer').hidden = true;
     $('fur-mess-layer').innerHTML = '';
+    $('fever-banner').hidden = true;
+    $('combo-pill').hidden = true;
+    $('stage-scene').classList.remove('is-fever');
 
     dayStats = {
       served: 0,
@@ -354,6 +365,7 @@
 
     switchScreen('shift');
     renderStageDecor();
+    renderStageWeather();
     const ev = GS.getTodayEvent();
     $('event-ribbon').hidden = false;
     $('event-ribbon').textContent = `${ev.icon} ${ev.title}`;
@@ -373,6 +385,84 @@
     const host = $('stage-decor');
     const decors = D.UPGRADES.filter(u => u.tab === 'decor' && GS.hasUpgrade(u.id));
     host.innerHTML = decors.map(d => `<span class="decor-item" style="${d.pos}">${d.decorIcon}</span>`).join('');
+  }
+
+  function renderStageWeather() {
+    const host = $('stage-weather');
+    if (!host) return;
+    const evId = GS.get().todayEventId;
+    if (feverSeconds > 0 || evId === 'bloom') {
+      const petals = Array.from({ length: 10 }, (_, i) => {
+        const left = 5 + i * 9;
+        const dur = (3.6 + (i % 4) * 0.6).toFixed(1);
+        const del = ((i % 5) * 0.65).toFixed(2);
+        return `<span class="weather-petal" style="left:${left}%;--dur:${dur}s;--del:${del}s">🌸</span>`;
+      }).join('');
+      host.innerHTML = petals;
+    } else if (evId === 'rainy') {
+      const drops = Array.from({ length: 14 }, (_, i) => {
+        const left = 4 + i * 7;
+        const dur = (0.85 + (i % 3) * 0.22).toFixed(2);
+        const del = ((i % 6) * 0.2).toFixed(2);
+        return `<span class="weather-raindrop" style="left:${left}%;--dur:${dur}s;--del:${del}s"></span>`;
+      }).join('');
+      host.innerHTML = drops;
+    } else if (evId === 'sunny') {
+      host.innerHTML = '<div class="weather-sunbeam"></div>';
+    } else {
+      const stars = Array.from({ length: 7 }, (_, i) => {
+        const left = 10 + i * 13;
+        const dur = (4.2 + (i % 3) * 0.7).toFixed(1);
+        const del = ((i % 4) * 0.8).toFixed(2);
+        return `<span class="weather-petal" style="left:${left}%;--dur:${dur}s;--del:${del}s">✨</span>`;
+      }).join('');
+      host.innerHTML = stars;
+    }
+  }
+
+  function renderQuests() {
+    const quests = GS.get().dailyQuests || [];
+    const buildRows = () => quests.map(q => {
+      const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+      const ready = !q.claimed && q.progress >= q.target;
+      const cls = q.claimed ? 'is-claimed' : ready ? 'is-ready' : '';
+      const btnHtml = q.claimed
+        ? '<span class="badge-pill">✓ Đã nhận</span>'
+        : ready
+          ? `<button type="button" class="primary-button" style="padding:6px 12px;font-size:12px" data-claim-quest="${q.id}">Nhận thưởng</button>`
+          : `<span class="badge-pill">${q.progress}/${q.target}</span>`;
+      return `
+        <div class="quest-row ${cls}">
+          <div class="quest-info">
+            <strong>${q.title}</strong>
+            <small>Thưởng: +${GS.formatVND(q.rewardMoney)} · +${q.rewardFame}🐾</small>
+            <div class="quest-bar"><i style="width:${pct}%"></i></div>
+          </div>
+          ${btnHtml}
+        </div>
+      `;
+    }).join('');
+
+    const prepHost = $('prep-quests-card');
+    if (prepHost) {
+      prepHost.innerHTML = `
+        <div class="prep-quests-head">
+          <span class="eyebrow">🎯 NHIỆM VỤ HÔM NAY</span>
+          <small style="color:var(--text-muted)">Hoàn thành để nhận thêm vốn &amp; danh tiếng</small>
+        </div>
+        <div class="quests-list">${buildRows()}</div>
+      `;
+    }
+    const modalHost = $('quests-modal-list');
+    if (modalHost) modalHost.innerHTML = buildRows();
+    updateTopbar();
+  }
+
+  function trackQuest(type, amount = 1) {
+    if (GS.recordQuest(type, amount)) {
+      showToast('🎯 Bạn đã hoàn thành 1 Nhiệm vụ Ngày! Mở mục Nhiệm vụ để nhận thưởng nhé.');
+    }
+    updateTopbar();
   }
 
   function spawnCustomer() {
@@ -433,6 +523,18 @@
         window.MiniGames.stop();
         penalizeCustomerLeave(timedOut, 'Hết thời gian phục vụ trên bàn spa.');
         showTimeoutModal(timedOut);
+      }
+    }
+
+    // Fever Mode countdown
+    if (feverSeconds > 0) {
+      feverSeconds--;
+      $('fever-timer').textContent = `${feverSeconds}s`;
+      if (feverSeconds === 0) {
+        $('fever-banner').hidden = true;
+        $('stage-scene').classList.remove('is-fever');
+        renderStageWeather();
+        showToast('🌸 Giờ Vàng Hoa Đào đã kết thúc!');
       }
     }
 
@@ -697,6 +799,7 @@
       choreBuffActive = true;
       GS.get().fame += 4;
       dayStats.fameDelta += 4;
+      trackQuest('cleanFur', 1);
       GS.save();
       updateTopbar();
       window.SoundFX.success();
@@ -845,6 +948,9 @@
     }
     if (step.cat === 'accessory') {
       currentOrder.wornAccessory = supplyId;
+      trackQuest('useExtra', 1);
+    } else if (step.cat === 'scent') {
+      trackQuest('useExtra', 1);
     }
     currentOrder.stepIndex++;
     GS.save();
@@ -883,9 +989,36 @@
       tip = Math.round(order.basePrice * 0.22 * ev.tipMod * rMeta.tipBonus);
       if (GS.hasUpgrade('dec_plant')) tip = Math.round(tip * 1.1);
       if (order.isRegular) tip += 15000;
+      if (feverSeconds > 0) tip = Math.round(tip * 1.5);
     } else if (stars === 4) {
       tip = Math.round(order.basePrice * 0.08);
     }
+
+    // Combo 5★ & Fever Mode trigger (only for player-served orders)
+    if (!byStaff) {
+      if (stars === 5) {
+        fiveStarCombo++;
+        $('combo-pill').hidden = false;
+        $('combo-count').textContent = Math.min(3, fiveStarCombo);
+        if (fiveStarCombo >= 3) {
+          fiveStarCombo = 0;
+          feverSeconds = 45;
+          $('combo-pill').hidden = true;
+          $('fever-banner').hidden = false;
+          $('fever-timer').textContent = '45s';
+          $('stage-scene').classList.add('is-fever');
+          renderStageWeather();
+          window.SoundFX.fever();
+          showToast('🌸 COMBO 3x 5★! Kích hoạt GIỜ VÀNG HOA ĐÀO (x1.5 tiền tip trong 45s)!');
+        }
+      } else {
+        fiveStarCombo = 0;
+        $('combo-pill').hidden = true;
+      }
+    }
+
+    trackQuest('serve', 1);
+    if (stars === 5) trackQuest('fiveStar', 1);
 
     const earned = order.basePrice + tip;
     s.money += earned;
@@ -1009,6 +1142,7 @@
     s.replyFameToday = 0;
     s.todayEventId = s.tomorrowEventId;
     s.tomorrowEventId = GS.pickRandomEventId(s.todayEventId);
+    s.dailyQuests = GS.generateDailyQuests(s.day);
     GS.save();
     openPrep();
   }
@@ -1074,17 +1208,50 @@
     `).join('');
   }
 
-  function renderLeaderboard() {
+  async function renderLeaderboard() {
     const s = GS.get();
-    const entries = D.NPC_SHOPS.map(n => ({ ...n, isSelf: false }));
-    entries.push({
-      name: s.shopName || 'Tiệm của bạn',
-      avatar: s.avatar || '🐾',
-      fame: s.fame,
-      money: s.money,
-      day: s.day,
-      isSelf: true
-    });
+    const noteEl = $('lb-mode-note');
+    $('lb-list').innerHTML = '<p class="modal-subtitle" style="text-align:center;padding:12px 0">⏳ Đang tải Bảng Xếp Hạng...</p>';
+
+    let entries = D.NPC_SHOPS.map(n => ({ ...n, isSelf: false, isOnline: false }));
+    let onlinePlayers = null;
+    if (window.CloudSync && window.CloudSync.isConfigured()) {
+      onlinePlayers = await window.CloudSync.fetchLeaderboard(lbTab);
+    }
+
+    const myUser = window.CloudSync ? window.CloudSync.getUser() : null;
+    let selfIncluded = false;
+
+    if (onlinePlayers && onlinePlayers.length > 0) {
+      if (noteEl) noteEl.textContent = `🌐 Bảng Xếp Hạng Online trực tuyến (${onlinePlayers.length} chủ tiệm thật + các tiệm NPC)`;
+      onlinePlayers.forEach(p => {
+        const isSelf = Boolean(myUser && p.user_id === myUser.id);
+        if (isSelf) selfIncluded = true;
+        entries.push({
+          name: isSelf ? (s.shopName || p.shop_name) : p.shop_name,
+          avatar: isSelf ? (s.avatar || p.avatar || '🐾') : (p.avatar || '🐾'),
+          fame: isSelf ? Math.max(s.fame, p.fame) : p.fame,
+          money: isSelf ? Math.max(s.money, p.money) : p.money,
+          day: isSelf ? Math.max(s.day, p.day) : p.day,
+          isSelf,
+          isOnline: true
+        });
+      });
+    } else {
+      if (noteEl) noteEl.textContent = '🏆 Đang hiển thị BXH cùng các tiệm đối thủ NPC (chạy hàm get_leaderboard trong supabase-setup.sql để bật BXH Online thật).';
+    }
+
+    if (!selfIncluded) {
+      entries.push({
+        name: s.shopName || 'Tiệm của bạn',
+        avatar: s.avatar || '🐾',
+        fame: s.fame,
+        money: s.money,
+        day: s.day,
+        isSelf: true,
+        isOnline: Boolean(myUser)
+      });
+    }
 
     entries.sort((a, b) => b[lbTab] - a[lbTab]);
     const selfRank = entries.findIndex(e => e.isSelf) + 1;
@@ -1094,12 +1261,13 @@
       const val = lbTab === 'money' ? GS.formatVND(e.money)
         : lbTab === 'day' ? `Ngày ${e.day}`
         : `${e.fame}🐾`;
+      const tag = e.isSelf ? ' (Bạn)' : e.isOnline ? ' 🌐' : ' · NPC';
       return `
         <div class="lb-row ${e.isSelf ? 'is-self' : ''}">
           <span class="lb-rank">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
           <span class="lb-avatar">${e.avatar}</span>
           <div class="lb-name">
-            <strong>${e.name}${e.isSelf ? ' (Bạn)' : ''}</strong>
+            <strong>${e.name}${tag}</strong>
             <small>Ngày ${e.day} · ${e.fame}🐾</small>
           </div>
           <span class="lb-score">${val}</span>
@@ -1407,6 +1575,13 @@
       const on = window.SoundFX.toggleBgm();
       $('bgm-toggle-prep').textContent = `🎵 Nhạc nền: ${on ? 'Bật' : 'Tắt'}`;
     });
+    $('bgm-track-prep').addEventListener('click', () => {
+      const tr = window.SoundFX.cycleTrack();
+      GS.get().bgmTrack = tr;
+      GS.save();
+      $('bgm-track-prep').textContent = `🎶 ${window.SoundFX.getTrackName()}`;
+      showToast(`🎶 Đã đổi nhạc nền: ${window.SoundFX.getTrackName()}`);
+    });
 
     // Open shop confirmation
     $('open-shop').addEventListener('click', () => {
@@ -1490,6 +1665,7 @@
       if (now - currentOrder.pettedAt >= 8000) {
         currentOrder.pettedAt = now;
         currentOrder.patience = Math.min(currentOrder.maxPatience, currentOrder.patience + 4);
+        trackQuest('petting', 1);
         updatePatienceUI();
         showToast('💛 Vuốt ve bé (+4 giây kiên nhẫn)');
       }
@@ -1577,6 +1753,21 @@
       renderReviewsInto('modal-review-overview', 'review-feed');
       $('reviews-modal').hidden = false;
     });
+    $('quests-open').addEventListener('click', () => {
+      renderQuests();
+      $('quests-modal').hidden = false;
+    });
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-claim-quest]');
+      if (!btn) return;
+      const q = GS.claimQuest(btn.dataset.claimQuest);
+      if (q) {
+        window.SoundFX.cash();
+        renderQuests();
+        if (screen === 'prep') $('prep-money').textContent = GS.formatVND(GS.get().money);
+        showToast(`🎁 Đã nhận thưởng: +${GS.formatVND(q.rewardMoney)} & +${q.rewardFame}🐾!`);
+      }
+    });
     $('fame-stat').addEventListener('click', () => {
       renderFameModal();
       $('fame-modal').hidden = false;
@@ -1603,6 +1794,7 @@
     $('pause-game').addEventListener('click', () => {
       paused = true;
       $('pause-bgm').textContent = `🎵 Nhạc nền Lofi: ${window.SoundFX.isBgmOn() ? 'Đang bật' : 'Đang tắt'}`;
+      $('pause-track').textContent = `🎶 Bản nhạc: ${window.SoundFX.getTrackName()}`;
       $('pause-sfx').textContent = `🔊 Hiệu ứng âm thanh: ${window.SoundFX.isSfxOn() ? 'Đang bật' : 'Đang tắt'}`;
       $('pause-modal').hidden = false;
     });
@@ -1613,6 +1805,12 @@
     $('pause-bgm').addEventListener('click', () => {
       const on = window.SoundFX.toggleBgm();
       $('pause-bgm').textContent = `🎵 Nhạc nền Lofi: ${on ? 'Đang bật' : 'Đang tắt'}`;
+    });
+    $('pause-track').addEventListener('click', () => {
+      const tr = window.SoundFX.cycleTrack();
+      GS.get().bgmTrack = tr;
+      GS.save();
+      $('pause-track').textContent = `🎶 Bản nhạc: ${window.SoundFX.getTrackName()}`;
     });
     $('pause-sfx').addEventListener('click', () => {
       const on = window.SoundFX.toggleSfx();
@@ -1749,6 +1947,7 @@
   function init() {
     GS.load();
     applyTheme(GS.get().theme);
+    if (GS.get().bgmTrack) window.SoundFX.setTrack(GS.get().bgmTrack);
     window.MiniGames.init();
     bindEvents();
     renderWelcome();

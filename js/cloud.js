@@ -147,6 +147,17 @@ window.CloudSync = (() => {
     }
   }
 
+  async function fetchLeaderboard(sortBy = 'fame') {
+    if (!client) return null;
+    try {
+      const { data, error } = await client.rpc('get_leaderboard', { sort_by: sortBy });
+      if (error || !Array.isArray(data)) return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
   return {
     init,
     isConfigured,
@@ -157,6 +168,7 @@ window.CloudSync = (() => {
     pullSave,
     pushSaveNow,
     schedulePush,
-    clearCloudSave
+    clearCloudSave,
+    fetchLeaderboard
   };
 })();

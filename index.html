@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=6">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/tokens.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body data-theme="peach-minimal">
   <!-- Splash Screen -->
@@ -71,6 +71,7 @@
       </div>
       <div class="topbar-actions">
         <button class="header-action" id="reviews-button" type="button">Đánh giá</button>
+        <button class="header-action quests-action" id="quests-open" type="button">🎯 Nhiệm vụ<span class="quest-dot" id="quest-dot" hidden></span></button>
         <button class="header-action lb-action" id="leaderboard-open" type="button">🏆 BXH</button>
         <button class="header-action help-action" id="header-help" type="button" aria-label="Hướng dẫn chơi">?</button>
         <button class="header-action pause-action" id="pause-game" type="button" hidden aria-label="Tạm dừng">Ⅱ</button>
@@ -147,8 +148,10 @@
         <button class="chip-button" id="rename-shop" type="button">✏️ Đổi tên tiệm</button>
         <button class="chip-button" id="open-petdex" type="button">📖 Sổ tay thú cưng</button>
         <button class="chip-button" id="bgm-toggle-prep" type="button">🎵 Nhạc nền: Bật</button>
+        <button class="chip-button" id="bgm-track-prep" type="button">🎶 🌸 Đào Nhạt Lofi</button>
       </div>
       <div class="daily-event" id="daily-event"></div>
+      <section class="prep-quests-card" id="prep-quests-card"></section>
       <section class="daily-menu">
         <div>
           <span class="eyebrow">MENU HÔM NAY</span>
@@ -290,7 +293,10 @@
         </div>
 
         <div class="stage-scene" id="stage-scene">
+          <div class="stage-weather" id="stage-weather" aria-hidden="true"></div>
           <div class="event-ribbon" id="event-ribbon" hidden></div>
+          <div class="fever-banner" id="fever-banner" hidden>🌸 GIỜ VÀNG HOA ĐÀO · x1.5 TIP · <strong id="fever-timer">45s</strong></div>
+          <div class="combo-pill" id="combo-pill" hidden>🔥 Combo 5★: <strong id="combo-count">0</strong>/3</div>
           <div class="closing-banner" id="closing-banner" hidden>🌙 19:00 đã đến giờ đóng cửa! Hãy chăm nốt khách đang chờ nhé</div>
           <div class="staff-banner" id="staff-banner" hidden></div>
 
@@ -502,6 +508,7 @@
         <p class="modal-subtitle">Đồng hồ và độ kiên nhẫn của các bé đang được giữ nguyên.</p>
         <button class="primary-button" id="pause-resume" type="button">Tiếp tục chơi <span>→</span></button>
         <button class="secondary-button" id="pause-bgm" type="button">🎵 Nhạc nền Lofi: Đang bật</button>
+        <button class="secondary-button" id="pause-track" type="button">🎶 Bản nhạc: 🌸 Đào Nhạt Lofi</button>
         <button class="secondary-button" id="pause-sfx" type="button">🔊 Hiệu ứng âm thanh: Đang bật</button>
       </div>
     </section>
@@ -588,7 +595,18 @@
           <button type="button" class="prep-tab" data-lb-tab="day">📅 Bền bỉ</button>
         </div>
         <div id="lb-self-banner" class="lb-self-banner"></div>
+        <p id="lb-mode-note" class="modal-hint" style="margin:0 0 10px"></p>
         <div id="lb-list" class="lb-list"></div>
+      </div>
+    </section>
+
+    <section class="overlay-modal" id="quests-modal" hidden>
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="quests-modal" aria-label="Đóng">×</button>
+        <span class="eyebrow">NHIỆM VỤ HÔM NAY</span>
+        <h2>🎯 Nhiệm vụ Ngày</h2>
+        <p class="modal-subtitle">Hoàn thành mục tiêu trong ngày để nhận thưởng tiền vốn và danh tiếng!</p>
+        <div id="quests-modal-list" class="quests-list"></div>
       </div>
     </section>
 
@@ -657,13 +675,13 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=6"></script>
-  <script src="js/cloud.js?v=6"></script>
-  <script src="js/data.js?v=6"></script>
-  <script src="js/pets-svg.js?v=6"></script>
-  <script src="js/audio.js?v=6"></script>
-  <script src="js/state.js?v=6"></script>
-  <script src="js/minigames.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/supabase-config.js?v=7"></script>
+  <script src="js/cloud.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/pets-svg.js?v=7"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/state.js?v=7"></script>
+  <script src="js/minigames.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

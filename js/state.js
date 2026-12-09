@@ -43,8 +43,53 @@ window.GameState = (() => {
       todayEventId: 'sunny',
       tomorrowEventId: 'weekend',
       ticketSeq: 1,
+      bgmTrack: 'peach',
+      dailyQuests: generateDailyQuests(1),
       updatedAt: 0
     };
+  }
+
+  function generateDailyQuests(day) {
+    const scale = 1 + Math.min(day - 1, 10) * 0.08;
+    const pool = [
+      { id: 'q_serve',  type: 'serve',    title: 'Phục vụ 3 bé thú cưng hôm nay', target: 3, rewardMoney: Math.round(45000 * scale / 5000) * 5000, rewardFame: 10 },
+      { id: 'q_5star',  type: 'fiveStar', title: 'Đạt 2 đánh giá 5★ hoàn hảo',    target: 2, rewardMoney: Math.round(55000 * scale / 5000) * 5000, rewardFame: 15 },
+      { id: 'q_fur',    type: 'cleanFur', title: 'Dọn sạch lông bàn spa 2 lần',   target: 2, rewardMoney: Math.round(35000 * scale / 5000) * 5000, rewardFame: 8 },
+      { id: 'q_extra',  type: 'useExtra', title: 'Dùng tinh dầu / phụ kiện 2 lần',target: 2, rewardMoney: Math.round(40000 * scale / 5000) * 5000, rewardFame: 10 },
+      { id: 'q_pet',    type: 'petting',  title: 'Vuốt ve dỗ dành bé 3 lần',      target: 3, rewardMoney: Math.round(30000 * scale / 5000) * 5000, rewardFame: 8 }
+    ];
+    // Always include serve + 5star + 1 rotating quest
+    const rotating = pool.slice(2);
+    const pick3 = rotating[(day - 1) % rotating.length];
+    return [pool[0], pool[1], pick3].map(q => ({ ...q, progress: 0, claimed: false }));
+  }
+
+  function recordQuest(type, amount = 1) {
+    if (!Array.isArray(state.dailyQuests) || !state.dailyQuests.length) {
+      state.dailyQuests = generateDailyQuests(state.day);
+    }
+    let newlyReady = false;
+    state.dailyQuests.forEach(q => {
+      if (q.type === type && !q.claimed && q.progress < q.target) {
+        q.progress = Math.min(q.target, q.progress + amount);
+        if (q.progress >= q.target) newlyReady = true;
+      }
+    });
+    return newlyReady;
+  }
+
+  function claimQuest(questId) {
+    const q = (state.dailyQuests || []).find(x => x.id === questId);
+    if (!q || q.claimed || q.progress < q.target) return null;
+    q.claimed = true;
+    state.money += q.rewardMoney;
+    state.fame += q.rewardFame;
+    save();
+    return q;
+  }
+
+  function hasClaimableQuest() {
+    return (state.dailyQuests || []).some(q => !q.claimed && q.progress >= q.target);
   }
 
   let state = createDefaultState();
@@ -269,6 +314,10 @@ window.GameState = (() => {
     getFixedCost,
     getForecastCustomers,
     pickRandomEventId,
-    generateOrder
+    generateOrder,
+    generateDailyQuests,
+    recordQuest,
+    claimQuest,
+    hasClaimableQuest
   };
 })();
