@@ -30,6 +30,7 @@
   let selectedTemp = 'warm';
   let staffTimerSec = 0;
   let choreBuffActive = false;
+  let furRemaining = 0;
   let dayStats = null;
 
   /* ---------------- Utility ---------------- */
@@ -337,6 +338,9 @@
     selectedTemp = 'warm';
     staffTimerSec = 0;
     choreBuffActive = false;
+    furRemaining = 0;
+    $('fur-mess-layer').hidden = true;
+    $('fur-mess-layer').innerHTML = '';
 
     dayStats = {
       served: 0,
@@ -591,11 +595,14 @@
       art.innerHTML = '';
       soap.hidden = true;
       sparkles.textContent = '';
-      $('emotion').textContent = '✿';
-      $('stage-status').textContent = 'Bàn trống';
-      $('stage-caption').textContent = 'Chọn bé ở sảnh chờ và bấm "Đưa bé lên bàn"!';
+      $('emotion').textContent = furRemaining > 0 ? '🧹' : '✿';
+      $('stage-status').textContent = furRemaining > 0 ? `Còn ${furRemaining} cụm lông` : 'Bàn trống';
+      $('stage-caption').textContent = furRemaining > 0
+        ? '🧹 Chạm hoặc kéo quét sạch các cụm lông rụng trên bàn spa nhé!'
+        : 'Chọn bé ở sảnh chờ và bấm "Đưa bé lên bàn"!';
       $('redo-step').hidden = true;
-      $('chore-button').hidden = false;
+      $('chore-button').hidden = furRemaining === 0 && choreBuffActive;
+      $('chore-button').textContent = furRemaining > 0 ? `🧹 Quét sạch lông (${furRemaining})` : '🧹 Lau bàn (+Buff)';
       updateTableTools(null);
       return;
     }
@@ -640,8 +647,92 @@
     $('scissors-tool').hidden = !(step && (step.id === 'trim' || step.id === 'care'));
   }
 
+  function spawnFurMess(furColor) {
+    const layer = $('fur-mess-layer');
+    const positions = [
+      { left: '14%', bottom: '8px', rot: -12 },
+      { left: '34%', bottom: '16px', rot: 8 },
+      { left: '54%', bottom: '10px', rot: -6 },
+      { left: '72%', bottom: '15px', rot: 14 }
+    ];
+    furRemaining = positions.length;
+    const fill = furColor || '#e8a86b';
+    layer.innerHTML = positions.map((p, i) => `
+      <button type="button" class="fur-clump" data-fur-idx="${i}" style="left:${p.left};bottom:${p.bottom};transform:rotate(${p.rot}deg)" aria-label="Quét cụm lông ${i + 1}">
+        <svg viewBox="0 0 60 38" width="44" height="30" aria-hidden="true">
+          <path d="M12 28 C4 26, 4 14, 14 14 C16 6, 28 4, 34 10 C44 6, 54 14, 50 22 C54 28, 44 34, 34 31 C26 35, 16 33, 12 28 Z" fill="${fill}" stroke="#5a3e3a" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M18 18 Q24 14 28 19 M34 17 Q40 14 43 19" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        </svg>
+      </button>
+    `).join('');
+    layer.hidden = false;
+  }
+
+  function sweepFurClump(el) {
+    if (!el || el.classList.contains('is-swept')) return;
+    el.classList.add('is-swept');
+    furRemaining = Math.max(0, furRemaining - 1);
+    window.SoundFX.bubble();
+
+    // Spawn sparkle particle where clump was swept
+    const scene = $('stage-scene');
+    const particles = $('stage-particles');
+    if (scene && particles) {
+      const sr = scene.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      const sp = document.createElement('span');
+      sp.className = 'stage-particle';
+      sp.textContent = '✨';
+      sp.style.left = (er.left - sr.left + er.width / 2) + 'px';
+      sp.style.top = (er.top - sr.top + er.height / 2) + 'px';
+      particles.appendChild(sp);
+      setTimeout(() => sp.remove(), 750);
+    }
+
+    if (furRemaining === 0) {
+      setTimeout(() => {
+        $('fur-mess-layer').hidden = true;
+        $('fur-mess-layer').innerHTML = '';
+      }, 240);
+      choreBuffActive = true;
+      GS.get().fame += 4;
+      dayStats.fameDelta += 4;
+      GS.save();
+      updateTopbar();
+      window.SoundFX.success();
+      showToast('🧹 Bàn spa sạch bóng lông! (+4🐾 danh tiếng · +12s kiên nhẫn bé tiếp theo)');
+    }
+    renderStagePet();
+  }
+
+  function spawnPetTapParticles(clientX, clientY) {
+    const scene = $('stage-scene');
+    const particles = $('stage-particles');
+    const petWrap = $('pet-wrap');
+    if (!scene || !particles || !petWrap) return;
+    const sr = scene.getBoundingClientRect();
+    const pr = petWrap.getBoundingClientRect();
+    const baseX = clientX ? (clientX - sr.left) : (pr.left - sr.left + pr.width / 2);
+    const baseY = clientY ? (clientY - sr.top) : (pr.top - sr.top + pr.height * 0.35);
+    const icons = ['💖', '✨', '🐾', '♡'];
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'stage-particle';
+      sp.textContent = icons[Math.floor(Math.random() * icons.length)];
+      sp.style.left = (baseX + (Math.random() * 54 - 27)) + 'px';
+      sp.style.top = (baseY + (Math.random() * 30 - 20)) + 'px';
+      particles.appendChild(sp);
+      setTimeout(() => sp.remove(), 750);
+    }
+  }
+
   function acceptSelectedCustomer() {
     if (currentOrder || !queue.length) return;
+    if (furRemaining > 0) {
+      showToast('🧹 Quét sạch lông rụng trên bàn spa trước khi đón bé mới nhé!');
+      window.SoundFX.warn();
+      return;
+    }
     const s = GS.get();
     if ((s.stock.towel || 0) <= 0) {
       showToast('⚠️ Hết khăn bông rồi! Bấm "+ Nhập gấp" bên phải để mua thêm nhé.');
@@ -777,6 +868,7 @@
     currentOrder = null;
     window.MiniGames.stop();
     completeOrderData(order, stars, false);
+    spawnFurMess(order.pet.fur);
     renderShiftUI();
     checkCanFinishDay();
   }
@@ -1381,26 +1473,49 @@
       showToast('↺ Đã làm mới bước hiện tại!');
     });
 
-    // Petting on table (+4s patience, 8s cooldown) — only when not actively dragging/holding a spa tool
-    $('pet-wrap').addEventListener('click', () => {
-      if (!currentOrder || window.MiniGames.isHandlingStageAction()) return;
-      const now = Date.now();
-      if (now - currentOrder.pettedAt < 8000) return;
-      currentOrder.pettedAt = now;
-      currentOrder.patience = Math.min(currentOrder.maxPatience, currentOrder.patience + 4);
+    // Click / tap on pet -> ALWAYS play cute squish-bounce + floating hearts; +4s patience every 8s!
+    $('pet-wrap').addEventListener('click', e => {
+      if (!currentOrder) return;
+      const pw = $('pet-wrap');
+      pw.classList.remove('is-tapped', 'is-petted');
+      void pw.offsetWidth;
+      pw.classList.add('is-tapped');
+      spawnPetTapParticles(e.clientX, e.clientY);
+
+      if (window.MiniGames.isHandlingStageAction()) return;
+
       window.SoundFX.pet();
       $('emotion').textContent = '🥰';
-      const pw = $('pet-wrap');
-      pw.classList.remove('is-petted');
-      void pw.offsetWidth;
-      pw.classList.add('is-petted');
-      updatePatienceUI();
-      showToast('💛 Vuốt ve bé (+4 giây kiên nhẫn)');
+      const now = Date.now();
+      if (now - currentOrder.pettedAt >= 8000) {
+        currentOrder.pettedAt = now;
+        currentOrder.patience = Math.min(currentOrder.maxPatience, currentOrder.patience + 4);
+        updatePatienceUI();
+        showToast('💛 Vuốt ve bé (+4 giây kiên nhẫn)');
+      }
     });
 
-    // Side chore when table empty
+    // Sweep fur clumps on spa table (click OR drag-swipe over clumps!)
+    const furLayer = $('fur-mess-layer');
+    furLayer.addEventListener('click', e => {
+      const clump = e.target.closest('.fur-clump');
+      if (clump) sweepFurClump(clump);
+    });
+    furLayer.addEventListener('pointermove', e => {
+      if (e.buttons !== 1 && e.pointerType === 'mouse') return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const clump = el && el.closest ? el.closest('.fur-clump') : null;
+      if (clump) sweepFurClump(clump);
+    });
+
+    // Side chore / quick sweep fur button
     $('chore-button').addEventListener('click', () => {
-      if (currentOrder || choreBuffActive) return;
+      if (currentOrder) return;
+      if (furRemaining > 0) {
+        document.querySelectorAll('#fur-mess-layer .fur-clump:not(.is-swept)').forEach(clump => sweepFurClump(clump));
+        return;
+      }
+      if (choreBuffActive) return;
       choreBuffActive = true;
       $('chore-button').hidden = true;
       window.SoundFX.success();
