@@ -74,7 +74,7 @@
         <button class="header-action lb-action" id="leaderboard-open" type="button">🏆 BXH</button>
         <button class="header-action help-action" id="header-help" type="button" aria-label="Hướng dẫn chơi">?</button>
         <button class="header-action pause-action" id="pause-game" type="button" hidden aria-label="Tạm dừng">Ⅱ</button>
-        <button class="header-action backup-action" id="backup-open" type="button">Lưu trữ</button>
+        <button class="header-action backup-action" id="backup-open" type="button">Tài khoản</button>
         <button class="sound-button" id="sound-toggle" type="button" aria-label="Bật tắt âm thanh" title="Âm thanh & Nhạc nền">♫</button>
       </div>
     </header>
@@ -110,7 +110,13 @@
         <button class="primary-button" id="welcome-continue" type="button">Tiếp tục quản lý tiệm <span>→</span></button>
         <button class="secondary-button" id="welcome-new-game" type="button">Chơi lại lượt mới</button>
       </div>
-      <p class="welcome-local-note">💾 Tự động lưu cục bộ · Hỗ trợ Xuất/Nhập mã lưu để chuyển máy bất cứ lúc nào</p>
+      <div class="welcome-cloud-box" id="welcome-cloud-box">
+        <button class="google-signin-btn" id="welcome-google-btn" type="button">
+          <span class="g-badge" aria-hidden="true">G</span> Đăng nhập với Google
+        </button>
+        <p class="welcome-cloud-note" id="welcome-cloud-note">☁️ Tự động lưu tiến trình đang chơi dở · Chơi tiếp trên cả Điện thoại &amp; Máy tính</p>
+        <p class="welcome-cloud-pill" id="welcome-cloud-pill" hidden></p>
+      </div>
     </section>
 
     <!-- Tutorial Panel -->
@@ -502,11 +508,38 @@
     <section class="overlay-modal" id="backup-modal" hidden>
       <div class="modal-card backup-card">
         <button class="modal-close" type="button" data-close="backup-modal" aria-label="Đóng">×</button>
-        <span class="eyebrow">LƯU TRỮ &amp; HỒ SƠ</span>
-        <h2>Quản lý dữ liệu tiệm</h2>
+        <span class="eyebrow">TÀI KHOẢN &amp; ĐỒNG BỘ</span>
+        <h2>Đăng nhập Google &amp; Lưu trữ</h2>
+
+        <div class="cloud-sync-card" id="cloud-sync-card">
+          <div class="cloud-sync-guest" id="cloud-sync-guest">
+            <strong>☁️ Tự động lưu tiến trình qua Google</strong>
+            <small>Đăng nhập 1 chạm để lưu trạng thái đang chơi dở lên đám mây, đồng bộ liền mạch giữa điện thoại và máy tính.</small>
+            <button class="google-signin-btn" id="cloud-google-btn" type="button">
+              <span class="g-badge" aria-hidden="true">G</span> Đăng nhập với Google
+            </button>
+            <p class="cloud-config-hint" id="cloud-config-hint" hidden>⚙️ Chưa điền khóa Supabase trong <code>js/supabase-config.js</code> (xem hướng dẫn trong README.md).</p>
+          </div>
+
+          <div class="cloud-sync-user" id="cloud-sync-user" hidden>
+            <div class="cloud-user-row">
+              <img class="cloud-user-avatar" id="cloud-user-avatar" src="" alt="" hidden>
+              <span class="cloud-user-fallback" id="cloud-user-fallback">G</span>
+              <div class="cloud-user-meta">
+                <strong id="cloud-user-name">Tài khoản Google</strong>
+                <small id="cloud-sync-status">✓ Tự động đồng bộ tiến trình</small>
+              </div>
+            </div>
+            <div class="modal-actions" style="justify-content:flex-start;margin-top:10px">
+              <button class="secondary-button" id="cloud-sync-now-btn" type="button">☁️ Đồng bộ ngay</button>
+              <button class="secondary-button" id="cloud-signout-btn" type="button">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+
         <div class="save-info-box">
-          <strong>💾 Tự động lưu trên trình duyệt</strong>
-          <small>Tiến trình của bạn được lưu tự động sau mỗi thao tác. Bạn có thể xuất tệp sao lưu JSON để chuyển sang máy khác.</small>
+          <strong>💾 Sao lưu thủ công (JSON)</strong>
+          <small>Ngoài đồng bộ Google, bạn luôn có thể xuất tệp lưu về máy hoặc nhập lại bất cứ lúc nào.</small>
           <div class="modal-actions">
             <button class="primary-button" id="export-save-btn" type="button">⬇️ Xuất tệp lưu</button>
             <label class="secondary-button file-upload-btn">
@@ -622,6 +655,9 @@
     </footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/cloud.js"></script>
   <script src="js/data.js"></script>
   <script src="js/pets-svg.js"></script>
   <script src="js/audio.js"></script>

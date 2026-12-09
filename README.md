@@ -12,8 +12,14 @@ Web app mô phỏng quản lý tiệm spa thú cưng phong cách **Hồng Đào 
   - Cắt tỉa & Cắt móng (bấm đúng nhịp vùng xanh lá)
   - Chọn đúng sữa tắm, tinh dầu, phụ kiện
 - **Quản lý tiệm hoàn chỉnh**: Nhập kho vật tư, nâng cấp trang bị/trang trí/nhân viên phụ việc tự động, tùy chỉnh giá bán, đánh giá & phản hồi hồi phục danh tiếng, Sổ tay thú cưng (Petdex), Bảng Xếp Hạng đấu với các tiệm NPC.
-- **Lưu trữ thông minh**: Tự động lưu vào `localStorage` + hỗ trợ Xuất/Nhập tệp `.json` để chuyển máy.
+- **Lưu trữ thông minh**: Tự động lưu vào `localStorage`, hỗ trợ **Đăng nhập Google đồng bộ đám mây (Supabase)** để lưu trạng thái đang chơi dở giữa nhiều thiết bị + Xuất/Nhập tệp `.json`.
 - **Âm thanh Web Audio API**: Hiệu ứng bong bóng, cắt tỉa, tính tiền + nhạc nền lofi nhẹ nhàng tạo trực tiếp bằng trình duyệt.
+
+## ☁️ Bật Đăng nhập Google & Lưu đám mây (Miễn phí với Supabase)
+1. Tạo 1 project miễn phí tại [supabase.com](https://supabase.com).
+2. Vào **SQL Editor** → dán toàn bộ nội dung tệp `supabase-setup.sql` và bấm **Run** để tạo bảng `player_saves` kèm bảo mật RLS.
+3. Vào **Authentication → Providers → Google**, bật **Enable Google** và điền Google Client ID / Secret (tạo tại Google Cloud Console), sau đó vào **Authentication → URL Configuration** thêm link Vercel của bạn vào **Site URL** và **Redirect URLs**.
+4. Vào **Project Settings → API**, copy **Project URL** và **anon public key** dán vào tệp `js/supabase-config.js`, rồi push lại lên GitHub!
 
 ## 🎨 Hướng dẫn Reskin nhanh
 1. **Đổi bảng màu / font chữ**: Mở `css/tokens.css` và chỉnh các biến `--accent`, `--bg-gradient`, `--stage-wall`.

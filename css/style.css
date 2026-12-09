@@ -544,6 +544,130 @@ button:disabled {
   color: var(--text-soft) !important;
 }
 
+/* Google Sign-In & Cloud Sync */
+.welcome-cloud-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.google-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: var(--shadow-sm);
+}
+
+.google-signin-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-pill);
+  transform: translateY(-1px);
+}
+
+.g-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(from -45deg, #ea4335 110deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc05 270deg);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.welcome-cloud-note {
+  margin: 0 !important;
+  font-size: 12px;
+  color: var(--text-soft) !important;
+}
+
+.welcome-cloud-pill {
+  margin: 0 !important;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--green-soft);
+  color: #236844 !important;
+  border: 1px solid #b8e4cc;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cloud-sync-card {
+  padding: 15px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff9f7 0%, #fdeee9 100%);
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+.cloud-sync-guest strong {
+  display: block;
+  font-size: 14px;
+}
+
+.cloud-sync-guest small {
+  display: block;
+  margin: 4px 0 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.cloud-config-hint {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: #8a560d;
+  font-size: 11.5px;
+}
+
+.cloud-user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cloud-user-avatar, .cloud-user-fallback {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.cloud-user-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+.cloud-user-meta strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.cloud-user-meta small {
+  color: #256e48;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Tutorial */
 .tutorial {
   max-width: 640px;

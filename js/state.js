@@ -42,7 +42,8 @@ window.GameState = (() => {
       replyFameToday: 0,
       todayEventId: 'sunny',
       tomorrowEventId: 'weekend',
-      ticketSeq: 1
+      ticketSeq: 1,
+      updatedAt: 0
     };
   }
 
@@ -68,17 +69,33 @@ window.GameState = (() => {
     }
   }
 
-  function save() {
+  function save(skipCloud = false) {
     try {
+      state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!skipCloud && window.CloudSync) {
+        window.CloudSync.schedulePush(state);
+      }
     } catch (e) {
       console.warn('Save failed:', e);
     }
   }
 
+  function applyCloudSave(cloudData) {
+    if (!cloudData || !cloudData.shopName) return false;
+    state = Object.assign(createDefaultState(), cloudData);
+    state.prices = Object.assign(createDefaultState().prices, cloudData.prices || {});
+    state.stock = Object.assign(createDefaultState().stock, cloudData.stock || {});
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  }
+
   function reset() {
     state = createDefaultState();
     localStorage.removeItem(STORAGE_KEY);
+    if (window.CloudSync) {
+      window.CloudSync.clearCloudSave();
+    }
     return state;
   }
 
@@ -241,6 +258,7 @@ window.GameState = (() => {
     get: () => state,
     load,
     save,
+    applyCloudSave,
     reset,
     importJson,
     formatVND,

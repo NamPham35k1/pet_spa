@@ -1018,6 +1018,97 @@
     `).join('');
   }
 
+  /* ---------------- Google Cloud Sync UI ---------------- */
+  function renderCloudUI() {
+    if (!window.CloudSync) return;
+    const user = window.CloudSync.getUser();
+    const configured = window.CloudSync.isConfigured();
+
+    // Welcome screen Google box
+    const wBtn = $('welcome-google-btn');
+    const wPill = $('welcome-cloud-pill');
+    const wNote = $('welcome-cloud-note');
+    if (user) {
+      const displayName = user.user_metadata?.full_name || user.email || 'Tài khoản Google';
+      if (wBtn) wBtn.hidden = true;
+      if (wNote) wNote.hidden = true;
+      if (wPill) {
+        wPill.hidden = false;
+        wPill.textContent = `☁️ Đã đăng nhập: ${displayName}`;
+      }
+    } else {
+      if (wBtn) wBtn.hidden = false;
+      if (wNote) wNote.hidden = false;
+      if (wPill) wPill.hidden = true;
+    }
+
+    // Account modal Google card
+    const guestEl = $('cloud-sync-guest');
+    const userEl = $('cloud-sync-user');
+    const cfgHint = $('cloud-config-hint');
+    if (user) {
+      guestEl.hidden = true;
+      userEl.hidden = false;
+      const displayName = user.user_metadata?.full_name || user.email || 'Tài khoản Google';
+      const avatarUrl = user.user_metadata?.avatar_url || '';
+      $('cloud-user-name').textContent = displayName;
+      $('cloud-sync-status').textContent = window.CloudSync.getStatus();
+      if (avatarUrl) {
+        $('cloud-user-avatar').src = avatarUrl;
+        $('cloud-user-avatar').hidden = false;
+        $('cloud-user-fallback').hidden = true;
+      } else {
+        $('cloud-user-avatar').hidden = true;
+        $('cloud-user-fallback').hidden = false;
+        $('cloud-user-fallback').textContent = displayName.charAt(0).toUpperCase();
+      }
+    } else {
+      guestEl.hidden = false;
+      userEl.hidden = true;
+      if (cfgHint) cfgHint.hidden = configured;
+    }
+
+    // Topbar button label
+    $('backup-open').textContent = user ? '☁️ Tài khoản' : 'Tài khoản';
+  }
+
+  async function syncWithCloudOnAuth(user) {
+    renderCloudUI();
+    if (!user) return;
+    const remote = await window.CloudSync.pullSave();
+    const local = GS.get();
+    const localHasSave = Boolean(local && local.shopName);
+    const localTs = local.updatedAt || 0;
+
+    if (remote && remote.saveData && remote.saveData.shopName) {
+      if (!localHasSave || remote.updatedAt > localTs) {
+        GS.applyCloudSave(remote.saveData);
+        applyTheme(GS.get().theme);
+        updateTopbar();
+        if (screen === 'welcome') renderWelcome();
+        else if (screen === 'prep') renderPrepAll();
+        showToast('☁️ Đã khôi phục tiến trình đang chơi dở từ Google!');
+      } else if (localHasSave) {
+        await window.CloudSync.pushSaveNow(local);
+      }
+    } else if (localHasSave) {
+      await window.CloudSync.pushSaveNow(local);
+    }
+    renderCloudUI();
+  }
+
+  async function triggerGoogleLogin() {
+    if (!window.CloudSync) return;
+    const res = await window.CloudSync.signInWithGoogle();
+    if (!res.ok) {
+      showToast(res.message || 'Không thể đăng nhập Google lúc này.');
+      if (res.reason === 'not_configured') {
+        renderCloudUI();
+        $('backup-modal').hidden = false;
+      }
+    }
+  }
+
   /* ---------------- Event Bindings ---------------- */
   function bindEvents() {
     // Unlock Web Audio on first gesture
@@ -1457,10 +1548,23 @@
       $('reply-modal').hidden = true;
     });
 
-    // Save / Export / Import / Avatar
+    // Save / Export / Import / Avatar / Google Cloud
     $('backup-open').addEventListener('click', () => {
       renderAvatarPicker();
+      renderCloudUI();
       $('backup-modal').hidden = false;
+    });
+    $('welcome-google-btn').addEventListener('click', triggerGoogleLogin);
+    $('cloud-google-btn').addEventListener('click', triggerGoogleLogin);
+    $('cloud-sync-now-btn').addEventListener('click', async () => {
+      const ok = await window.CloudSync.pushSaveNow(GS.get());
+      renderCloudUI();
+      showToast(ok ? '☁️ Đã đồng bộ tiến trình lên đám mây!' : '⚠️ Chưa có dữ liệu tiệm để đồng bộ.');
+    });
+    $('cloud-signout-btn').addEventListener('click', async () => {
+      await window.CloudSync.signOut();
+      renderCloudUI();
+      showToast('Đã đăng xuất tài khoản Google.');
     });
     $('avatar-picker-grid').addEventListener('click', e => {
       const btn = e.target.closest('button[data-pick-avatar]');
@@ -1524,6 +1628,15 @@
     window.MiniGames.init();
     bindEvents();
     renderWelcome();
+    renderCloudUI();
+    if (window.CloudSync) {
+      window.CloudSync.init((user) => {
+        syncWithCloudOnAuth(user);
+      }).then((user) => {
+        if (user) syncWithCloudOnAuth(user);
+        else renderCloudUI();
+      });
+    }
     runSplash();
   }
 
