@@ -156,6 +156,9 @@
   function openPrep() {
     shopMinutes = 8 * 60;
     cart = {};
+    GS.get().unlockedSupplies.forEach(id => {
+      cart[id] = 1;
+    });
     switchScreen('prep');
     renderPrepAll();
   }
