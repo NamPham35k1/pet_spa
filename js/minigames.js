@@ -79,7 +79,10 @@ window.MiniGames = (() => {
     });
     if (dom.rinseZone) dom.rinseZone.hidden = true;
     if (dom.heatMeter) dom.heatMeter.hidden = true;
-    if (dom.showerTool) dom.showerTool.classList.remove('is-flowing');
+    if (dom.showerTool) {
+      dom.showerTool.classList.remove('is-flowing', 'is-manual-pos');
+      dom.showerTool.style.left = '';
+    }
     if (dom.petWrap) dom.petWrap.classList.remove('is-scrubbing', 'is-drying');
     clearActiveTools();
   }
@@ -307,7 +310,8 @@ window.MiniGames = (() => {
     if (!active || active.step.type !== 'rinse' || !holding) return;
     holding = false;
     dom.rinseHold.classList.remove('is-holding');
-    dom.showerTool.classList.remove('is-flowing');
+    dom.showerTool.classList.remove('is-flowing', 'is-manual-pos');
+    dom.showerTool.style.left = '';
     if (overshot) {
       window.SoundFX.warn();
       active.onMistake('Xả quá tay rồi! Thả đúng vùng xanh lá nhé.');
@@ -434,6 +438,13 @@ window.MiniGames = (() => {
     stage.addEventListener('pointermove', e => {
       if (!active || !stageDragging) return;
       const pt = positionDragCursor(e.clientX, e.clientY);
+      if (active.step.type === 'rinse' && pt && dom.stageScene && dom.showerTool) {
+        const sr = dom.stageScene.getBoundingClientRect();
+        const clampedX = Math.max(sr.width * 0.28, Math.min(sr.width * 0.72, pt.x));
+        dom.showerTool.classList.add('is-manual-pos');
+        dom.showerTool.style.left = clampedX + 'px';
+        return;
+      }
       if (active.step.type === 'gesture' && lastPointer) {
         const dist = Math.hypot(e.clientX - lastPointer.x, e.clientY - lastPointer.y);
         lastPointer = { x: e.clientX, y: e.clientY };
